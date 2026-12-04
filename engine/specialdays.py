@@ -365,6 +365,18 @@ def trash_page_for(d):
     return None
 
 
+def _pearl_reading_ahead():
+    """True until the Pearl Harbor reading of the names is over, so the
+    REMEMBER PEARL HARBOR page waits and then shows the rest of December 7."""
+    if not getattr(settings, "PEARL_NAMES_ON", False) or _now is None:
+        return False
+    from engine.pearlharbor import READING, cards
+    if not cards():
+        return False
+    READING.is_active(_now)              # loads today's saved progress
+    return not READING.done
+
+
 def special_pages_for(d):
     """Today's extra pages, in the order test64.py shows them."""
     pages = []
@@ -394,7 +406,7 @@ def special_pages_for(d):
         if sd.get("opening_week") and credit:
             pages.append(("credit", credit))
     st = striped_day_for(d)
-    if st:
+    if st and not (st["name"] == "PEARL HARBOR" and _pearl_reading_ahead()):
         pages.append(("striped", st))
     if getattr(settings, "FULL_MOON_PAGE", True):
         from engine import sky
