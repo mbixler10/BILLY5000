@@ -14,7 +14,7 @@ Progress is saved as it goes, so a restart picks up at the next name.
 import bisect
 import math
 import time
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -180,9 +180,12 @@ class PearlReading:
             pass
 
     def start_time(self, now):
+        # December 7 of Seattle's year at 7:48 AM Hawaii time (9:48 AM Seattle).
+        # Built from the date, not "today in Hawaii": from midnight to 2 AM Seattle
+        # it is still December 6 in Hawaii, which used to start the reading at midnight.
         h, m = settings.PEARL_START
-        hi = ZoneInfo("Pacific/Honolulu")
-        return now.astimezone(hi).replace(hour=h, minute=m, second=0, microsecond=0)
+        y = now.astimezone(HOME).year
+        return datetime(y, 12, 7, h, m, tzinfo=ZoneInfo("Pacific/Honolulu"))
 
     def is_active(self, now):
         if not getattr(settings, "PEARL_NAMES_ON", False) or not cards():
